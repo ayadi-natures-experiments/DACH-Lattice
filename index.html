@@ -62,7 +62,8 @@
   /* diagram */
   #diagram-wrap{position:relative;background:#fff;border:1px solid var(--line);border-radius:4px;padding:26px 20px;overflow:hidden;}
   svg#lines{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
-  .cols{display:flex;gap:14px;position:relative;z-index:2;align-items:flex-start;}
+  svg#badges{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:3;}
+  .cols{display:flex;gap:56px;position:relative;z-index:2;align-items:flex-start;}
   .col{flex:1;min-width:0;}
   .col-narrow{flex:0.72;}
   .col-spine{flex:0.95;}
@@ -81,6 +82,7 @@
     background:var(--paper);cursor:pointer;transition:all .15s ease;
     border:1.4px solid var(--line);border-left-width:4px;
   }
+  .fw-node{overflow-wrap:anywhere;}
   .fw-node b{display:block;font-size:11.5px;}
   .fw-node .fw-code{font-family:var(--mono);font-size:9.5px;color:var(--muted);}
   .fw-node.dim{opacity:.22;}
@@ -168,6 +170,20 @@
     .drow{grid-template-columns:1fr;}
     .drow .field{grid-template-columns:1fr;row-gap:2px;}
   }
+
+  /* sections rolled up into their heading */
+  details.fold{margin-top:26px;border-top:2px solid var(--ink);}
+  details.fold>summary{list-style:none;cursor:pointer;padding:16px 0 14px;display:flex;align-items:baseline;gap:12px;}
+  details.fold>summary::-webkit-details-marker{display:none;}
+  details.fold>summary h2{font-family:var(--serif);font-weight:400;font-size:24px;margin:0;}
+  details.fold>summary::before{content:"+";font-family:var(--mono);font-size:18px;width:16px;color:var(--muted);}
+  details.fold[open]>summary::before{content:"\2212";}
+  details.fold>summary::after{content:"show";font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+  details.fold[open]>summary::after{content:"hide";}
+  details.fold>summary:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;}
+  details.fold>summary:focus-visible{outline:2px solid var(--eu);outline-offset:2px;}
+  .fold-lead{font-size:13px;color:var(--muted);max-width:720px;line-height:1.5;margin:0 0 14px;}
+  .foldnote{font-size:11.5px;color:var(--muted);line-height:1.6;padding-bottom:10px;max-width:1100px;}
 </style>
 </head>
 <body>
@@ -200,7 +216,7 @@
   </div>
 
   <div class="legend" id="scopeLegend">
-    <div class="grp"><b style="font-family:var(--mono);font-size:11px;">Scope relationship (click any circled symbol on the diagram, or any table row, for the full breakdown) —</b></div>
+    <div class="grp"><b style="font-family:var(--mono);font-size:11px;">Scope relationship (select a module or a framework: a circled symbol appears beside each connected card; click it for the full breakdown) —</b></div>
     <div class="grp"><span style="font-family:var(--mono);font-weight:600;">⊆</span> framework narrower than / nested inside the ESRS module</div>
     <div class="grp"><span style="font-family:var(--mono);font-weight:600;">⊇</span> framework broader than the ESRS module</div>
     <div class="grp"><span style="font-family:var(--mono);font-weight:600;">≈</span> partial overlap, additionality on both sides</div>
@@ -221,6 +237,7 @@
 
   <div id="diagram-wrap">
     <svg id="lines"></svg>
+    <svg id="badges"></svg>
     <div class="cols">
       <div class="col col-narrow" data-jur="GL">
         <div class="col-title jt-gl">Global voluntary</div>
@@ -255,10 +272,9 @@
     <div class="drows" id="drows"></div>
   </div>
 
-  <div class="schema-head">
-    <h2>Underlying schema</h2>
-    <p>Every line in the diagram above is one row here. Use this as the data model for your own mapping — each row ties one ESRS/CSRD module to one connected requirement, with the fields needed to assess obligation and overlap.</p>
-  </div>
+  <details class="fold" id="fold-schema">
+    <summary><h2>Underlying schema</h2></summary>
+    <p class="fold-lead">Every line in the diagram above is one row here. Use this as the data model for your own mapping — each row ties one ESRS/CSRD module to one connected requirement, with the fields needed to assess obligation and overlap.</p>
 
   <div class="table-controls">
     <input type="text" id="search" placeholder="Search module, requirement, authority…">
@@ -313,10 +329,24 @@
     </table>
   </div>
 
-  <footer class="note">
-    <b>QA pass (global → Germany priority):</b> corrected the Swiss Art. 964a CO headcount threshold (was mis-stated as 250 FTE; actual is 500 FTE), and updated NaBeG (Austria) from "transposing" to "mandatory now" since it was published in BGBl I Nr. 6/2026 on 18 Feb 2026 and took effect the next day. Every requirement name is now a live link to its EUR‑Lex / gesetze‑im‑internet.de / BAFA / RIS / Fedlex / SIX source — click any node or table row to verify directly.<br><br>
-    Scope: Germany, Austria, Switzerland only. CSRD/CSDDD scope, thresholds and timelines are being actively renegotiated under the EU "Omnibus I" simplification (agreed in principle Dec 2025); German, Austrian and Swiss transposition acts were all still moving through their respective legislatures as of mid‑2026. Treat every threshold and date here as a snapshot to verify against BAFA, EFRAG, the Bundestag/Nationalrat, and Swiss Federal Council publications before relying on it for a filing decision. This is a mapping tool, not legal advice.
-  </footer>
+  </details>
+
+  <details class="fold" id="fold-notes">
+    <summary><h2>Scope and limits</h2></summary>
+    <div class="foldnote">
+    Scope: Germany, Austria, Switzerland only. CSRD/CSDDD scope, thresholds and timelines are being actively renegotiated under the EU "Omnibus I" simplification (agreed in principle Dec 2025); German, Austrian and Swiss transposition acts were all still moving through their respective legislatures as of mid‑2026. Treat every threshold and date here as a snapshot to verify against BAFA, EFRAG, the Bundestag/Nationalrat, and Swiss Federal Council publications before relying on it for a filing decision.
+    </div>
+  </details>
+
+  <details class="fold" id="fold-log">
+    <summary><h2>Change log</h2></summary>
+    <div class="foldnote">
+    <b>7 Dec 2026:</b> columns stand further apart and each scope symbol now sits in the gap beside the card it describes, above the cards; symbols show for the selected module or framework. The schema, the scope note and this log roll up into their headings.<br><br>
+    <b>QA pass (global → Germany priority):</b> corrected the Swiss Art. 964a CO headcount threshold (was mis-stated as 250 FTE; actual is 500 FTE), and updated NaBeG (Austria) from "transposing" to "mandatory now" since it was published in BGBl I Nr. 6/2026 on 18 Feb 2026 and took effect the next day. Every requirement name is now a live link to its EUR‑Lex / gesetze‑im‑internet.de / BAFA / RIS / Fedlex / SIX source — click any node or table row to verify directly.
+    </div>
+  </details>
+
+  <footer class="note">This is a mapping tool, not legal advice. Check each threshold and date against the official source before relying on it for a filing decision.</footer>
 
 </div>
 
@@ -1508,6 +1538,10 @@ function drawLines(){
   svg.setAttribute("width", wrapRect.width);
   svg.setAttribute("height", wrapRect.height);
   svg.innerHTML = "";
+  const bsvg = document.getElementById("badges");
+  bsvg.setAttribute("width", wrapRect.width); bsvg.setAttribute("height", wrapRect.height); bsvg.innerHTML = "";
+  const stacked = window.matchMedia("(max-width:980px)").matches;
+  const GAP = 56;   // must match the .cols gap: the symbol sits in the middle of it
   rows.forEach(r=>{
     const esrsEl = document.querySelector(`.spine-node[data-esrs="${r.esrs}"]`);
     const fwEl = document.querySelector(`.fw-node[data-fw="${r.fw}"]`);
@@ -1542,13 +1576,23 @@ function drawLines(){
 
     // Scope-relationship badge (A: set-notation symbol) — click opens the full
     // shared/ESRS-only/framework-only breakdown in the detail panel (C).
-    if(r.scopeRel){
-      const midY = (y1+y2)/2;
-      const glyphOpacity = selectedEsrs ? (r.esrs===selectedEsrs?1:0.08) : selectedFw ? (r.fw===selectedFw?1:0.08) : 0.95;
+    // The symbol used to sit at the midpoint of its line, which for most lines is
+    // underneath another column's cards. It now sits in the empty gap next to the
+    // card it describes, on the line itself, and is drawn on a layer above the
+    // cards. Symbols show for the selected module or framework only: with nothing
+    // selected there are more symbols than there is room to show them.
+    const isSel = selectedEsrs ? r.esrs===selectedEsrs : selectedFw ? r.fw===selectedFw : false;
+    if(r.scopeRel && isSel && !stacked){
+      const bx = selectedEsrs ? x2 + GAP/2 : x1 - GAP/2;
+      const bezX = u => { const v=1-u; return v*v*v*x1 + 3*v*v*u*midX + 3*v*u*u*midX + u*u*u*x2; };
+      const bezY = u => { const v=1-u; return v*v*v*y1 + 3*v*v*u*y1 + 3*v*u*u*y2 + u*u*u*y2; };
+      let lo=0, hi=1; for(let k=0;k<40;k++){ const mid=(lo+hi)/2; (bezX(mid)>bx) ? lo=mid : hi=mid; }
+      const midY = bezY((lo+hi)/2);
+      const glyphOpacity = 1;
       const glyphColor = r.scopeConf==="high" ? "#12181F" : "#8a5a1a";
       const symbol = {narrower:"⊆", broader:"⊇", partial:"≈", coext:"="}[r.scopeRel];
       const g = document.createElementNS("http://www.w3.org/2000/svg","g");
-      g.setAttribute("transform", `translate(${midX}, ${midY})`);
+      g.setAttribute("transform", `translate(${bx}, ${midY})`);
       g.setAttribute("opacity", glyphOpacity);
       g.setAttribute("pointer-events", "auto");
       g.style.cursor = "pointer";
@@ -1567,7 +1611,7 @@ function drawLines(){
       txt.setAttribute("font-family","ui-monospace, SFMono-Regular, Consolas, monospace");
       txt.setAttribute("fill", glyphColor); txt.textContent = symbol;
       g.appendChild(txt);
-      svg.appendChild(g);
+      bsvg.appendChild(g);
     }
   });
 }
